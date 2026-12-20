@@ -4,6 +4,7 @@
     "label": "Отступ сверху и снизу",
     "type": "dropdown",
     "defaultValue": "medium",
+    "placeholder": false,
     "options": [
       {
         "label": "Малый (8%)",
@@ -22,26 +23,31 @@
   {
     "property": "mod.sidecut.hide_scrollbar",
     "label": "Скрыть полосу прокрутки (колесо работает)",
-    "type": "checkbox"
+    "type": "checkbox",
+    "defaultValue": false
   },
   {
     "property": "mod.sidecut.keep_resize",
     "label": "Оставить изменение ширины панели в компактном режиме",
-    "type": "checkbox"
+    "type": "checkbox",
+    "defaultValue": false
   },
   {
     "property": "mod.sidecut.no_fade",
     "label": "Отключить затухание вкладок у краёв",
-    "type": "checkbox"
+    "type": "checkbox",
+    "defaultValue": false
   },
   {
     "property": "mod.sidecut.see_through",
     "label": "Полупрозрачный фон панели",
-    "type": "checkbox"
+    "type": "checkbox",
+    "defaultValue": false
   },
   {
     "property": "mod.sidecut.keep_left_gap",
     "label": "Оставить левый отступ панели",
-    "type": "checkbox"
+    "type": "checkbox",
+    "defaultValue": false
   }
 ]

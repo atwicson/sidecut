@@ -1,131 +1,112 @@
-/* Sidecut 1.3.1 — компактная панель Zen: срезана сверху и снизу, по центру */
+/* Sidecut — только плавающая панель вкладок. Условия совпадают с Zen. */
+@media -moz-pref("zen.view.compact.hide-tabbar") or -moz-pref("zen.view.use-single-toolbar") {
+  :root[zen-compact-mode="true"]:not([customizing], [inDOMFullscreen="true"], [zen-compact-animating], [popup-window])
+    #navigator-toolbox:not([animate="true"]) {
+    --sidecut-gap: 14vh;
+    --sidecut-radius: 14px;
+    --sidecut-fade: 14px;
+    --sidecut-scrollbar: thin;
 
-:root {
-  --sidecut-gap: 14vh;
-  --sidecut-radius: 14px;
-  --sidecut-fade: 14px;
-}
+    @media -moz-pref("mod.sidecut.hide_scrollbar") {
+      --sidecut-scrollbar: none;
+    }
+    @media -moz-pref("mod.sidecut.size", "small") {
+      --sidecut-gap: 8vh;
+    }
+    @media -moz-pref("mod.sidecut.size", "large") {
+      --sidecut-gap: 22vh;
+    }
 
-@media -moz-pref("mod.sidecut.size", "small")  { :root { --sidecut-gap: 8vh;  } }
-@media -moz-pref("mod.sidecut.size", "medium") { :root { --sidecut-gap: 14vh; } }
-@media -moz-pref("mod.sidecut.size", "large")  { :root { --sidecut-gap: 22vh; } }
+    /* В низком окне оставляем место для верхней панели и закладок. */
+    @media (not -moz-pref("zen.view.use-single-toolbar")) and (not -moz-pref("zen.view.compact.hide-toolbar")) {
+      --sidecut-toolbar: var(--zen-toolbar-height-with-bookmarks);
+    }
 
-/* ---------- Геометрия (только компактный режим) ---------- */
-:root[zen-compact-mode="true"] #navigator-toolbox {
-  top: var(--sidecut-gap) !important;
-  bottom: var(--sidecut-gap) !important;
-  height: auto !important;
-  max-height: calc(100vh - 2 * var(--sidecut-gap)) !important;
-  margin-block: 0 !important;
-  border-radius: var(--sidecut-radius) !important;
-  /* запасная прокрутка: если внутренний список не прокручивается сам,
-     прокручивается вся панель (когда всё помещается, ничего не меняется) */
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, currentColor 40%, transparent) transparent;
-}
+    inset-block: max(var(--sidecut-gap), var(--sidecut-toolbar, 0px)) !important;
+    height: auto !important;
+    margin-block: 0 !important;
 
-:root[zen-compact-mode="true"] #navigator-toolbox .zen-toolbar-background,
-:root[zen-compact-mode="true"] #navigator-toolbox .zen-toolbar-background::before,
-:root[zen-compact-mode="true"] #navigator-toolbox .zen-toolbar-background::after {
-  border-radius: var(--sidecut-radius) !important;
-}
+    & #titlebar {
+      margin-block: 0 !important;
+    }
 
-/* ---------- Левый отступ: панель прижата к краю окна ---------- */
-@media not -moz-pref("mod.sidecut.keep_left_gap") {
-  :root[zen-compact-mode="true"] #navigator-toolbox:not([zen-right-side="true"]) {
-    left: 0 !important;
-    margin-inline-start: 0 !important;
-    padding-inline-start: 0 !important;
-    --zen-compact-float: 0px;
-  }
-  :root[zen-compact-mode="true"] #navigator-toolbox:not([zen-right-side="true"]) #titlebar,
-  :root[zen-compact-mode="true"] #navigator-toolbox:not([zen-right-side="true"]) #zen-sidebar-top-buttons {
-    margin-inline-start: 0 !important;
-    padding-inline-start: 4px !important;
-  }
-}
+    /* Сдвигаем прозрачный край, сохраняя область наведения и внутренние отступы Zen. */
+    @media not -moz-pref("mod.sidecut.keep_left_gap") {
+      &:not([zen-right-side="true"]) {
+        left: calc(-1 * var(--zen-compact-float)) !important;
+      }
+    }
 
-/* ---------- Ручка изменения ширины перекрывала полосу прокрутки ---------- */
-/* По умолчанию в компактном режиме ручка отключена. Включить: mod.sidecut.keep_resize */
-@media not -moz-pref("mod.sidecut.keep_resize") {
-  :root[zen-compact-mode="true"] #zen-sidebar-splitter,
-  :root[zen-compact-mode="true"] #sidebar-splitter {
-    pointer-events: none !important;
-  }
-}
-/* Если ручка оставлена — делаем её тонкой и вне полосы прокрутки */
-@media -moz-pref("mod.sidecut.keep_resize") {
-  :root[zen-compact-mode="true"] #zen-sidebar-splitter,
-  :root[zen-compact-mode="true"] #sidebar-splitter {
-    width: 4px !important;
-    min-width: 4px !important;
-  }
-}
+    /* Внешняя область наведения должна оставаться прозрачной при скрытии. */
+    & #zen-toolbar-background {
+      &, &::before, &::after {
+        border-radius: var(--sidecut-radius) !important;
+      }
 
-/* ---------- Прокрутка списка вкладок ---------- */
-/* Вся цепочка контейнеров должна уметь сжиматься, иначе список просто обрезается */
-:root[zen-compact-mode="true"] #navigator-toolbox :is(
-  #titlebar, #TabsToolbar, #TabsToolbar-customization-target, #tabbrowser-tabs,
-  zen-workspaces, zen-workspace, .zen-workspace-tabs-section,
-  .zen-workspace-normal-tabs-section, #zen-tabbox-wrapper) {
-  min-height: 0 !important;
-  max-height: 100% !important;
-}
-/* Сам прокручиваемый элемент внутри arrowscrollbox */
-:root[zen-compact-mode="true"] #navigator-toolbox #tabbrowser-arrowscrollbox::part(scrollbox) {
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  scrollbar-width: thin;
-}
-:root[zen-compact-mode="true"] #navigator-toolbox .zen-workspace-normal-tabs-section,
-:root[zen-compact-mode="true"] #navigator-toolbox .zen-workspace-tabs-section {
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-}
+      @media (not -moz-pref("mod.sidecut.see_through")) or (prefers-reduced-transparency: reduce) {
+        background-color: var(--zen-compact-mode-toolbar-background, Canvas) !important;
+        backdrop-filter: none !important;
+      }
+      @media -moz-pref("mod.sidecut.see_through") and (not (prefers-reduced-transparency: reduce)) {
+        opacity: 0.85 !important;
+      }
+    }
 
-:root[zen-compact-mode="true"] #navigator-toolbox #tabbrowser-tabs,
-:root[zen-compact-mode="true"] #navigator-toolbox #tabbrowser-arrowscrollbox,
-:root[zen-compact-mode="true"] #navigator-toolbox .zen-workspace-tabs-section,
-:root[zen-compact-mode="true"] #navigator-toolbox zen-workspace {
-  min-height: 0 !important;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, currentColor 40%, transparent) transparent;
-}
+    /* Ручка Zen находится в боковом отступе, за пределами списка вкладок. */
+    @media not -moz-pref("mod.sidecut.keep_resize") {
+      & > #zen-sidebar-splitter {
+        pointer-events: none !important;
+      }
+    }
+    @media -moz-pref("mod.sidecut.keep_resize") {
+      & > #zen-sidebar-splitter {
+        width: 4px !important;
+        transform: translateX(calc(100% - var(--zen-compact-float))) !important;
+      }
+      &[zen-right-side="true"] > #zen-sidebar-splitter {
+        transform: translateX(calc(var(--zen-compact-float) - 100%)) !important;
+      }
+    }
 
-/* Полоса отодвинута от края, чтобы её можно было схватить */
-:root[zen-compact-mode="true"] #navigator-toolbox #tabbrowser-arrowscrollbox,
-:root[zen-compact-mode="true"] #navigator-toolbox .zen-workspace-tabs-section {
-  margin-inline-end: 6px !important;
-}
+    /* Zen вычитает высоту Essentials из места для вкладок. Длинная сетка
+       прокручивается отдельно и не вытесняет список за границы панели. */
+    & #zen-essentials > .zen-essentials-container:not([hidden="true"]) {
+      max-height: 40% !important;
+      overflow-y: auto !important;
+      scrollbar-width: var(--sidecut-scrollbar) !important;
+      overscroll-behavior-y: contain !important;
+    }
 
-@media -moz-pref("mod.sidecut.hide_scrollbar") {
-  :root[zen-compact-mode="true"] #navigator-toolbox #tabbrowser-tabs,
-  :root[zen-compact-mode="true"] #navigator-toolbox #tabbrowser-arrowscrollbox,
-  :root[zen-compact-mode="true"] #navigator-toolbox .zen-workspace-tabs-section,
-  :root[zen-compact-mode="true"] #navigator-toolbox zen-workspace {
-    scrollbar-width: none !important;
+    /* Закреплённые и обычные вкладки прокручиваются вместе. */
+    & zen-workspace > .workspace-arrowscrollbox[overflowing] {
+      &:not([swipe-gesture]) {
+        container-name: sidecut-tabs !important;
+      }
+
+      /* Затухание только с той стороны, где остались невидимые вкладки. */
+      @media not -moz-pref("mod.sidecut.no_fade") {
+        &[scrolledtostart] {
+          --sidecut-fade-top: 0px;
+        }
+        &[scrolledtoend] {
+          --sidecut-fade-bottom: 0px;
+        }
+        mask-image: linear-gradient(to bottom,
+          transparent, black var(--sidecut-fade-top, var(--sidecut-fade)),
+          black calc(100% - var(--sidecut-fade-bottom, var(--sidecut-fade))), transparent
+        ) !important;
+      }
+    }
   }
 }
 
-/* Затухание у краёв списка (по умолчанию включено) */
-@media not -moz-pref("mod.sidecut.no_fade") {
-  :root[zen-compact-mode="true"] #navigator-toolbox #tabbrowser-arrowscrollbox,
-  :root[zen-compact-mode="true"] #navigator-toolbox .zen-workspace-tabs-section {
-    mask-image: linear-gradient(to bottom,
-      transparent 0, #000 var(--sidecut-fade),
-      #000 calc(100% - var(--sidecut-fade)), transparent 100%);
-  }
-}
-
-/* Непрозрачный фон (по умолчанию включён) */
-@media not -moz-pref("mod.sidecut.see_through") {
-  :root[zen-compact-mode="true"] #navigator-toolbox .zen-toolbar-background,
-  :root[zen-compact-mode="true"] #navigator-toolbox {
-    background-color: var(--zen-colors-primary, #1c1b22) !important;
-    backdrop-filter: none !important;
+/* В userChrome.css ::part() не работает. Именованный контейнер ограничивает
+   правило внутренним scrollbox списка вкладок, не затрагивая меню и закладки. */
+@container sidecut-tabs {
+  scrollbox[part="scrollbox"] {
+    scrollbar-width: var(--sidecut-scrollbar) !important;
+    overscroll-behavior-y: contain !important;
+    /* Штатный нижний отступ высотой в три вкладки может быть больше списка. */
+    padding-block-end: 4px !important;
   }
 }

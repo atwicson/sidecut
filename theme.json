@@ -1,8 +1,8 @@
 {
   "name": "Sidecut",
-  "description": "Компактная панель Zen: срезана сверху и снизу и расположена по центру по вертикали.",
-  "version": "1.3.1",
-  "author": "you",
+  "description": "Укорачивает плавающую панель вкладок Zen и центрирует её по вертикали.",
+  "version": "1.3.2",
+  "author": "atwicson",
   "style": "chrome.css",
   "preferences": "preferences.json",
   "readme": "README.md"
